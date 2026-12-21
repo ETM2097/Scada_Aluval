@@ -883,14 +883,28 @@ Window
                 text: "Solo lectura"
                 color: Theme.textSecondary
             }
+            //Parpadea (1 Hz, texto fijo y legible) mientras nadie ha iniciado sesión: es lo que
+            //hay que hacer para poder operar. Azul informativo: el rojo y el amarillo son de alarmas
             HmiButton
             {
+                id: login_button
+                property bool lit: false
                 visible: !Session.loggedIn
                 Layout.fillHeight: true
                 Layout.preferredWidth: 220
                 text: "INICIAR SESIÓN"
+                fill: lit ? Theme.info : Theme.control
                 onClicked: login_popup.open()
                 LoginPopup { id: login_popup }
+
+                Timer
+                {
+                    interval: Theme.blinkPeriod
+                    repeat: true
+                    running: login_button.visible && !login_popup.opened
+                    onTriggered: login_button.lit = !login_button.lit
+                    onRunningChanged: login_button.lit = running
+                }
             }
         }
     }

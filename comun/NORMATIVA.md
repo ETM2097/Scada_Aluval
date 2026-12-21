@@ -17,6 +17,7 @@ Corrección para la memoria (apartado 12.5): ISA-101 e ISA-112 son normas de **I
 | Pregnancia | Formas simples, un icono por estado y sin adornos |
 | Cierre | Batería e iconos reconocibles con trazos mínimos |
 | Destino común | Todas las alarmas sin reconocer parpadean a la vez |
+| Atención | El botón "INICIAR SESIÓN" parpadea a 1 Hz mientras no hay sesión, con el texto fijo y en azul informativo (el rojo y el amarillo son de alarmas); deja de parpadear al abrir el inicio de sesión y al entrar |
 
 ## Normas
 
@@ -43,7 +44,7 @@ excepciones son los mandos de la ventana del servidor, que no son para el operar
 | Alarmas parpadeando en rojo y negro (apartado 11) | Parpadea el indicador, con el color de su gravedad | Con el texto parpadeando cuesta leer, y el rojo para todo contradice RNF-02 |
 | "Transportando" en verde y "Yendo a recargar" en amarillo (Figuras 12 y 13) | Gris y azul | ISA-101, y en RNF-02 el amarillo significa advertencia |
 | Pantalla activa en amarillo (12.2) | Tarjeta blanca con marca lateral | El amarillo es solo para advertencias |
-| Login no necesario para el operador (apartado 4) | Todos se identifican | Cambio pedido después |
+| Login no necesario para el operador (apartado 4) | Sin sesión la pantalla es de solo lectura (nivel de vista general, ISA-101) y para operar hay que iniciar sesión desde la cabecera | Cambio pedido después |
 | Sin pantalla de cestas (9.2), aunque RF-02 y CU-08 la piden | Pantalla "Cestas" en la grúa, con los traslados de hoy | Cumplir RF-02, RF-03 y CU-08. Falta añadirla a la Figura 2 |
 | El segundo toque del botón manda el AGV (apartado 8) | Abre la carga, y el AGV sale al finalizarla | RF-13: no se puede finalizar sin bultos |
 | Menú en la pantalla principal (Figuras 2 y 3) | Solo login; se navega con el menú lateral | Cambio pedido después |
