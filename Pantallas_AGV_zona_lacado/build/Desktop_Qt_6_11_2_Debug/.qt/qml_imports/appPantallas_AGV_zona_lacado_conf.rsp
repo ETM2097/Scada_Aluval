@@ -1,0 +1,16 @@
+-rootPath
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado
+-cmake-output
+-output-file
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/.qt/qml_imports/appPantallas_AGV_zona_lacado_conf.cmake
+-importPath
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun
+-importPath
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug
+-importPath
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/Pantallas_AGV_zona_lacado
+-importPath
+/home/enric_talens/Qt/6.11.2/gcc_64/qml
+-qrcFiles
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/qmake_Pantallas_AGV_zona_lacado.qrc
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/.qt/rcc/appPantallas_AGV_zona_lacado_raw_qml_0.qrc

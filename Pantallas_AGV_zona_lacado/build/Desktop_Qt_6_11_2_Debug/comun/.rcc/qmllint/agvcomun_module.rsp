@@ -1,0 +1,16 @@
+-I
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun
+-I
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun/AgvComun
+-I
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun
+-I
+/home/enric_talens/Qt/6.11.2/gcc_64/qml
+--resource
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun/.qt/rcc/qmake_AgvComun.qrc
+--resource
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun/.qt/rcc/agvcomun_raw_qml_0.qrc
+--resource
+/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun/.qt/rcc/agvcomun_raw_qml_0_extra_qmldirs.qrc
+--module
+AgvComun

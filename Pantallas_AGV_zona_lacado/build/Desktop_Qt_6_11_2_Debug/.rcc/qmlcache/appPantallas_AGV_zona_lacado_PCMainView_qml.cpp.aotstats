@@ -1,0 +1,15 @@
+{
+    "formatRevision": 1,
+    "modules": [
+        {
+            "moduleFiles": [
+                {
+                    "entries": [
+                    ],
+                    "filePath": "/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/PCMainView.qml"
+                }
+            ],
+            "moduleId": "Pantallas_AGV_zona_lacado(appPantallas_AGV_zona_lacado)"
+        }
+    ]
+}

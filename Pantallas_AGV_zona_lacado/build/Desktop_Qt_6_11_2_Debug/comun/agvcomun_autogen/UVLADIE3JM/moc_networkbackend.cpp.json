@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "NetworkBackend",
+            "lineNumber": 13,
+            "object": true,
+            "qualifiedClassName": "NetworkBackend",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "AgvBackend"
+                }
+            ]
+        }
+    ],
+    "inputFile": "networkbackend.h",
+    "outputRevision": 69
+}

@@ -1,0 +1,37 @@
+module AgvComun
+linktarget agvcomunplugin
+optional plugin agvcomunplugin
+classname AgvComunPlugin
+typeinfo agvcomun.qmltypes
+prefer :/qt/qml/AgvComun/
+singleton Theme 254.0 qml/Theme.qml
+Icon 254.0 qml/Icon.qml
+HmiText 254.0 qml/HmiText.qml
+Panel 254.0 qml/Panel.qml
+HeaderBar 254.0 qml/HeaderBar.qml
+NavButton 254.0 qml/NavButton.qml
+LoginView 254.0 qml/LoginView.qml
+LoginPopup 254.0 qml/LoginPopup.qml
+StateBadge 254.0 qml/StateBadge.qml
+BatteryIndicator 254.0 qml/BatteryIndicator.qml
+AgvCard 254.0 qml/AgvCard.qml
+AgvMetricsCard 254.0 qml/AgvMetricsCard.qml
+AgvControlPopup 254.0 qml/AgvControlPopup.qml
+AlarmList 254.0 qml/AlarmList.qml
+AlarmListPopup 254.0 qml/AlarmListPopup.qml
+AlarmPopup 254.0 qml/AlarmPopup.qml
+CallButton 254.0 qml/CallButton.qml
+MessageBar 254.0 qml/MessageBar.qml
+HmiButton 254.0 qml/HmiButton.qml
+HmiScrollBar 254.0 qml/HmiScrollBar.qml
+Keypad 254.0 qml/Keypad.qml
+LoadPopup 254.0 qml/LoadPopup.qml
+OrderLineItem 254.0 qml/OrderLineItem.qml
+OrderCard 254.0 qml/OrderCard.qml
+BasketRow 254.0 qml/BasketRow.qml
+BasketsView 254.0 qml/BasketsView.qml
+BarChart 254.0 qml/BarChart.qml
+ChartCard 254.0 qml/ChartCard.qml
+SimulationView 254.0 qml/SimulationView.qml
+depends QtQuick
+

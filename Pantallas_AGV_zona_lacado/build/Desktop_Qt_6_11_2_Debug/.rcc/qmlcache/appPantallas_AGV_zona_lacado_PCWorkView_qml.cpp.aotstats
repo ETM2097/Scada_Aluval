@@ -1,0 +1,55 @@
+{
+    "formatRevision": 1,
+    "modules": [
+        {
+            "moduleFiles": [
+                {
+                    "entries": [
+                        {
+                            "codegenResult": 0,
+                            "column": 14,
+                            "durationMicroseconds": 1000,
+                            "functionName": "spacing",
+                            "line": 8,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 18,
+                            "durationMicroseconds": 0,
+                            "functionName": "spacing",
+                            "line": 15,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 37,
+                            "durationMicroseconds": 0,
+                            "functionName": "preferredHeight",
+                            "line": 21,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 28,
+                            "durationMicroseconds": 0,
+                            "functionName": "callPoint",
+                            "line": 25,
+                            "message": "Cannot resolve property type CallPoint for binding on callPoint."
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 24,
+                            "durationMicroseconds": 0,
+                            "functionName": "model",
+                            "line": 38,
+                            "message": ""
+                        }
+                    ],
+                    "filePath": "/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/PCWorkView.qml"
+                }
+            ],
+            "moduleId": "Pantallas_AGV_zona_lacado(appPantallas_AGV_zona_lacado)"
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "comun",
+		"source" : "/home/enric_talens/Downloads/Proyecto_IHM_red/comun"
+	}
+}

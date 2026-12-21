@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/qt/qml/Pantallas_AGV_zona_lacado/">
+    <file alias="Main.qml">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/Main.qml</file>
+    <file alias="PCMetricsView.qml">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/PCMetricsView.qml</file>
+    <file alias="PCMainView.qml">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/PCMainView.qml</file>
+    <file alias="PCWorkView.qml">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/PCWorkView.qml</file>
+  </qresource>
+</RCC>
+

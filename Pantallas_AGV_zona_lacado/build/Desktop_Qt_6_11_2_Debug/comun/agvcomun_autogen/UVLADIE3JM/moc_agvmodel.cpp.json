@@ -1,0 +1,47 @@
+{
+    "classes": [
+        {
+            "classInfos": [
+                {
+                    "name": "QML.Element",
+                    "value": "auto"
+                },
+                {
+                    "name": "QML.Creatable",
+                    "value": "false"
+                },
+                {
+                    "name": "QML.UncreatableReason",
+                    "value": "Se obtiene de Fleet.agvs"
+                }
+            ],
+            "className": "AgvModel",
+            "lineNumber": 10,
+            "object": true,
+            "qualifiedClassName": "AgvModel",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "agvId",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 48,
+                    "name": "agvChanged",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QAbstractListModel"
+                }
+            ]
+        }
+    ],
+    "inputFile": "agvmodel.h",
+    "outputRevision": 69
+}

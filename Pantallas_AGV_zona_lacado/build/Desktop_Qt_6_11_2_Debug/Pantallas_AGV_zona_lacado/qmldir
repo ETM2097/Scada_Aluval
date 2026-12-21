@@ -1,0 +1,9 @@
+module Pantallas_AGV_zona_lacado
+typeinfo appPantallas_AGV_zona_lacado.qmltypes
+prefer :/qt/qml/Pantallas_AGV_zona_lacado/
+Main 254.0 Main.qml
+PCMetricsView 254.0 PCMetricsView.qml
+PCMainView 254.0 PCMainView.qml
+PCWorkView 254.0 PCWorkView.qml
+depends QtQuick
+

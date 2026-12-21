@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/AgvComun/">
+    <file alias="qml/qmldir">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/comun/AgvComun/qml/qmldir</file>
+  </qresource>
+</RCC>
+
