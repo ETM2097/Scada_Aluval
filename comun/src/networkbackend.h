@@ -23,8 +23,8 @@ public:
     bool isConnected() const override { return m_connected; }
 
     void requestCall(Agv::Station station) override;
-    void requestFinishLoad(Agv::Station station, int basketId, int profiles,
-                           const QString &slot) override;
+    void requestFinishLoad(Agv::Station station, int basketId, int profiles) override;
+    void requestStore(int agvId, const QString &slot) override;
     void requestCharge(int agvId) override;
     void requestResume(int agvId) override;
     void requestAcknowledge(const QString &alarmKey) override;

@@ -95,7 +95,7 @@ private slots:
         const int id = s.plant.callStatus(Station::Storage).agvId;
         s.plant.advance(60);
         QTRY_VERIFY(crane.fleet.storage()->awaitingLoad());
-        crane.fleet.storage()->finishLoad(1, 58, {});
+        crane.fleet.storage()->finishLoad(1, 58);
         QTRY_VERIFY(!crane.fleet.storage()->awaitingLoad());
         QTRY_COMPARE(lacquer.agv(id, AgvModel::StateTextRole).toString(), QString("Transportando"));
         QVERIFY(lacquer.agv(id, AgvModel::LoadTextRole).toString().contains("58 perfiles"));
@@ -117,11 +117,32 @@ private slots:
         crane.fleet.oven()->press(); // Ya esta en camino
         QTRY_COMPARE(craneMessages.count(), 1);
         QVERIFY(craneMessages.first().first().toString().contains("en camino"));
-        crane.fleet.oven()->finishLoad(6, 10, "B1");
+        crane.fleet.oven()->finishLoad(6, 10);
         QTRY_COMPARE(craneMessages.count(), 2);
         crane.fleet.resume(99);
         QTRY_COMPARE(craneMessages.count(), 3);
         QCOMPARE(lacquerMessages.count(), 0);
+    }
+
+    void craneConfirmsTheSlotOverTheNetwork()
+    {
+        Server s;
+        Screen crane;
+        QTRY_COMPARE(crane.fleet.agvs()->rowCount(), 3);
+        const BasketStatus b = *s.plant.stock().firstAt(Agv::BasketPlace::Oven);
+        crane.fleet.oven()->press();
+        QTRY_COMPARE(s.plant.callStatus(Station::Oven).phase, CallPhase::OnWay);
+        const int id = s.plant.callStatus(Station::Oven).agvId;
+        s.plant.advance(90);
+        crane.fleet.oven()->finishLoad(b.id, b.profiles);
+        QTRY_COMPARE(s.plant.status(id).destination, Agv::Zone::OvenUnload);
+        s.plant.advance(90);
+        QTRY_VERIFY(crane.fleet.oven()->awaitingStore());
+        const QString slot = s.plant.stock().firstFreeSlot();
+        crane.fleet.oven()->confirmStore(slot);
+        QTRY_VERIFY(!crane.fleet.oven()->awaitingStore());
+        QCOMPARE(s.plant.stock().find(b.id)->place, Agv::BasketPlace::Storage);
+        QCOMPARE(s.plant.stock().find(b.id)->slot, slot);
     }
 
     void occupiedZoneRaisesTheAlarm()
@@ -131,7 +152,7 @@ private slots:
         QTRY_COMPARE(crane.fleet.agvs()->rowCount(), 3);
         const auto load = [&] {
             const BasketStatus b = *s.plant.stock().firstAt(Agv::BasketPlace::Oven);
-            crane.fleet.oven()->finishLoad(b.id, b.profiles, s.plant.stock().firstFreeSlot());
+            crane.fleet.oven()->finishLoad(b.id, b.profiles);
         };
         crane.fleet.oven()->press();
         QTRY_COMPARE(s.plant.callStatus(Station::Oven).phase, CallPhase::OnWay);

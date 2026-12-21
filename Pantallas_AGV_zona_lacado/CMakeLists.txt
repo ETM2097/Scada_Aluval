@@ -34,7 +34,6 @@ qt_add_qml_module(appPantallas_AGV_zona_lacado
     QML_FILES
         Main.qml
         QML_FILES PCMetricsView.qml
-        QML_FILES PCMainView.qml
         QML_FILES PCWorkView.qml
 )
 

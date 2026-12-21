@@ -46,6 +46,21 @@ vuelven a conectar solas cuando vuelve.
 Si Qt Creator avisa de que no encuentra unos ajustes válidos, es porque se ha copiado la carpeta
 `.qtcreator` de otro ordenador: se puede borrar.
 
+## Arrancarlo todo de una vez (Windows)
+
+`iniciar_todo.bat` compila (si hace falta) y arranca servidor, grúa y lacado, ya conectados entre
+sí. Busca Qt solo: la versión más nueva de `<unidad>:\Qt\<versión>\mingw_64` (Qt 6.10 o más
+nuevo, MinGW 64 bits), o la carpeta de la variable de entorno `AGV_QT`/`QTDIR`. Si el proyecto no
+tiene carpeta de compilación de Qt Creator para ese Qt, crea una en `build\script-mingw` (la
+primera vez tarda varios minutos).
+
+```
+iniciar_todo.bat                              compila y arranca
+iniciar_todo.bat sin-compilar                 solo arranca
+iniciar_todo.bat comprobar                    solo muestra lo que encuentra
+iniciar_todo.bat qt C:\Qt\6.11.2\mingw_64     usa esa carpeta de Qt
+```
+
 ## Compilar desde la terminal
 
 ```

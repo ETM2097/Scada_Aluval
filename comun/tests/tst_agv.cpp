@@ -162,6 +162,8 @@ private slots:
 
         p.setObstacle(first, false);
         p.requestResume(first);
+        QVERIFY(runUntil(p, first, State::Unloading));
+        p.requestStore(first, p.stock().firstFreeSlot());
         QVERIFY(runUntil(p, first, State::Idle));
         p.advance(30);
         p.requestCall(Station::Oven); // Ahora si
@@ -204,6 +206,8 @@ private slots:
         QVERIFY(p.status(id).chargeRequested);
         QVERIFY(runUntil(p, id, State::Loading));
         finishLoad(p, Station::Oven);
+        QVERIFY(runUntil(p, id, State::Unloading));
+        p.requestStore(id, p.stock().firstFreeSlot());
         QVERIFY(runUntil(p, id, State::GoingToCharge));
         QCOMPARE(p.status(id).load.kind, LoadKind::None);
         QVERIFY(runUntil(p, id, State::Charging));
@@ -315,43 +319,70 @@ private slots:
     }
 
     // --- Pedidos y cestas ---
-    void loadNeedsProfilesAndAFreeSlot()
+    void loadNeedsProfiles()
     {
         SimulatedPlant p;
         QSignalSpy rejected(&p, &AgvBackend::commandRejected);
         const int basket = p.stock().firstAt(BasketPlace::Oven)->id;
-        const QString slot = p.stock().firstFreeSlot();
-        p.requestFinishLoad(Station::Oven, basket, 10, slot); // No hay ningun AGV
+        p.requestFinishLoad(Station::Oven, basket, 10); // No hay ningun AGV
         QCOMPARE(rejected.count(), 1);
 
         p.requestCall(Station::Oven);
         const int id = p.callStatus(Station::Oven).agvId;
         QVERIFY(runUntil(p, id, State::Loading));
-        const QString taken = p.stock().firstAt(BasketPlace::Storage)->slot;
         const int stored = p.stock().firstAt(BasketPlace::Storage)->id;
-        p.requestFinishLoad(Station::Oven, basket, 0, slot);
-        p.requestFinishLoad(Station::Oven, basket, SimulatedStock::BasketCapacity + 1, slot);
-        p.requestFinishLoad(Station::Oven, basket, 10, taken);
-        p.requestFinishLoad(Station::Oven, basket, 10, "Z9");
-        p.requestFinishLoad(Station::Oven, basket, 10, {});
-        p.requestFinishLoad(Station::Oven, stored, 10, slot);
-        p.requestFinishLoad(Station::Oven, 999, 10, slot);
-        QCOMPARE(rejected.count(), 8);
+        p.requestFinishLoad(Station::Oven, basket, 0);
+        p.requestFinishLoad(Station::Oven, basket, SimulatedStock::BasketCapacity + 1);
+        p.requestFinishLoad(Station::Oven, stored, 10);
+        p.requestFinishLoad(Station::Oven, 999, 10);
+        QCOMPARE(rejected.count(), 5);
         QCOMPARE(p.status(id).state, State::Loading);
 
-        p.requestFinishLoad(Station::Oven, basket, 10, slot);
-        QCOMPARE(rejected.count(), 8);
+        p.requestFinishLoad(Station::Oven, basket, 10);
+        QCOMPARE(rejected.count(), 5);
         QCOMPARE(p.status(id).load.profiles, 10);
-        QVERIFY(!p.stock().isFreeSlot(slot)); // Reservada mientras va de camino
-        p.requestFinishLoad(Station::Oven, basket, 20, slot); // Ya no se puede cambiar
-        QCOMPARE(rejected.count(), 9);
+        p.requestFinishLoad(Station::Oven, basket, 20); // Ya no se puede cambiar
+        QCOMPARE(rejected.count(), 6);
         QCOMPARE(p.stock().find(basket)->profiles, 10);
+    }
+
+    void operatorConfirmsTheSlotWhenStoring()
+    {
+        SimulatedPlant p;
+        QSignalSpy rejected(&p, &AgvBackend::commandRejected);
+        const int basket = p.stock().firstAt(BasketPlace::Oven)->id;
+        const QString slot = p.stock().firstFreeSlot();
+        const QString taken = p.stock().firstAt(BasketPlace::Storage)->slot;
+        p.requestCall(Station::Oven);
+        const int id = p.callStatus(Station::Oven).agvId;
+        QVERIFY(runUntil(p, id, State::Loading));
+        p.requestStore(id, slot); // Todavia no ha llegado al almacen
+        QCOMPARE(rejected.count(), 1);
+        finishLoad(p, Station::Oven);
+        QVERIFY(p.stock().find(basket)->slot.isEmpty()); // Aun no tiene ubicacion
 
         QVERIFY(runUntil(p, id, State::Unloading));
+        p.advance(60); // Por mucho que tarde, no se guarda sola
+        QCOMPARE(p.status(id).state, State::Unloading);
         QCOMPARE(p.stock().find(basket)->place, BasketPlace::OnAgv);
-        QVERIFY(runUntil(p, id, State::Idle));
+        QCOMPARE(p.callStatus(Station::Oven).phase, CallPhase::AwaitingStore);
+        QCOMPARE(p.callStatus(Station::Oven).agvId, id);
+
+        p.requestStore(id, taken);   // Ocupada
+        p.requestStore(id, "Z9");    // No existe
+        p.requestStore(id, {});
+        QCOMPARE(rejected.count(), 4);
+        QCOMPARE(p.stock().find(basket)->place, BasketPlace::OnAgv);
+
+        p.requestStore(id, slot);
+        QCOMPARE(rejected.count(), 4);
         QCOMPARE(p.stock().find(basket)->place, BasketPlace::Storage);
         QCOMPARE(p.stock().find(basket)->slot, slot);
+        QCOMPARE(p.status(id).state, State::Idle);
+        QCOMPARE(p.status(id).load.kind, LoadKind::None);
+        QCOMPARE(p.callStatus(Station::Oven).phase, CallPhase::Free);
+        p.requestStore(id, p.stock().firstFreeSlot()); // Ya no tiene nada que guardar
+        QCOMPARE(rejected.count(), 5);
     }
 
     void stoppedAgvCannotFinishLoad()
@@ -405,14 +436,14 @@ private slots:
     void missingProfilesAreProducedAgain()
     {
         SimulatedStock s(QDate(2026, 12, 1));
-        s.load(1, 1, 45, {}); // Se esperaban 60
+        s.load(1, 1, 45, true); // Se esperaban 60
         int produced = 0;
         for (int i = 0; i < 50 && !produced; ++i) {
             const BasketStatus b = *s.firstAt(BasketPlace::Oven);
             if (b.orderId == 1)
                 produced = b.profiles;
-            s.load(b.id, 1, b.profiles, s.firstFreeSlot());
-            s.store(b.id);
+            s.load(b.id, 1, b.profiles, false);
+            s.store(b.id, s.firstFreeSlot());
             s.remove(b.orderId == 1 ? 0 : b.id);
         }
         QCOMPARE(produced, 15);
@@ -489,7 +520,7 @@ private slots:
         fleet.sendToCharge(99);
         plant->setObstacle(id, false); // Fuerza una publicacion
         QVERIFY(fleet.storage()->awaitingLoad());
-        fleet.storage()->finishLoad(1, 58, {});
+        fleet.storage()->finishLoad(1, 58);
         QVERIFY(!fleet.storage()->awaitingLoad());
         QCOMPARE(prod->storedBaskets()->count(), 4);
         QCOMPARE(prod->basketsLoaded(), 1);
@@ -629,7 +660,7 @@ private:
     {
         const bool oven = station == Station::Oven;
         const BasketStatus b = *p.stock().firstAt(oven ? BasketPlace::Oven : BasketPlace::Storage);
-        p.requestFinishLoad(station, b.id, b.profiles, oven ? p.stock().firstFreeSlot() : QString());
+        p.requestFinishLoad(station, b.id, b.profiles);
     }
 
     // Avanza hasta que el AGV llega a un estado nuevo igual a "state"

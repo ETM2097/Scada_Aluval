@@ -26,9 +26,10 @@ public:
     // zona siguiente
     virtual void requestCall(Agv::Station station) = 0;
     // Cierra la carga del AGV que esta en el puesto y lo manda a su destino. Los bultos ya
-    // no se pueden cambiar. slot: ubicacion del almacen, solo para las cestas del horno
-    virtual void requestFinishLoad(Agv::Station station, int basketId, int profiles,
-                                   const QString &slot) = 0;
+    // no se pueden cambiar
+    virtual void requestFinishLoad(Agv::Station station, int basketId, int profiles) = 0;
+    // El operario ha dejado en la ubicacion "slot" del almacen la cesta que trae el AGV del horno
+    virtual void requestStore(int agvId, const QString &slot) = 0;
     virtual void requestCharge(int agvId) = 0;
     // El operario confirma que ha retirado el obstaculo y que el AGV puede seguir
     virtual void requestResume(int agvId) = 0;

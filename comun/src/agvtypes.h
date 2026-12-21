@@ -49,7 +49,8 @@ enum class CallPhase {
     OnWay,      // AGV asignado y en camino
     AwaitingLoad, // AGV en la zona: falta cargar la cesta e introducir los bultos
     Working,    // AGV en la zona, descargando
-    ReadyToSend // AGV en la zona, listo para mandarlo a la siguiente
+    ReadyToSend, // AGV en la zona, listo para mandarlo a la siguiente
+    AwaitingStore // Solo horno: el AGV ha llegado al almacen y falta confirmar la ubicacion
 };
 Q_ENUM_NS(CallPhase)
 
@@ -140,8 +141,9 @@ struct BasketStatus
     Product product;
     int profiles = 0;  // Bultos contados al cargarla, o previstos si aun no se ha cargado
     Agv::BasketPlace place = Agv::BasketPlace::Oven;
-    QString slot;      // Ubicacion del almacen que ocupa o tiene reservada
+    QString slot;      // Ubicacion del almacen que ocupa (la confirma el operario al guardarla)
     int agvId = 0;     // Solo si la lleva un AGV
+    bool toLacquer = false; // Solo si la lleva un AGV: va a lacado, no al almacen
 };
 
 struct StockStatus
