@@ -36,6 +36,7 @@ QtObject
     readonly property int touchCritical: 148       //25 mm: botones que mueven un AGV
     readonly property int headerHeight: 90
     readonly property int loginButton: 260
+    readonly property int navButton: 200            //Ancho de los botones del menú de abajo
 
     // ---- Espacios.
     readonly property int spacing: 8

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-//Botón del menú lateral: icono y nombre. El activo se distingue por fondo, marca y negrita
+//Botón del menú de navegación: icono y nombre. El activo se distingue por fondo, marca y negrita
 Button
 {
     id: button
@@ -9,7 +9,7 @@ Button
     property string iconName //un icono de Icon.qml
     property bool active: false
 
-    implicitWidth: Theme.touch
+    implicitWidth: Theme.navButton
     implicitHeight: Theme.touch
     padding: Theme.spacing
 
@@ -18,13 +18,14 @@ Button
         color: button.pressed ? Theme.controlPressed : button.active ? Theme.card : Theme.control
         radius: Theme.radius
         border.color: Theme.border
-        border.width: button.active ? Theme.borderWidth : 0
+        border.width: Theme.borderWidth      //Todo lo que se pulsa lleva borde
 
+        //Marca arriba, del lado de la pantalla que se está viendo
         Rectangle
         {
             visible: button.active
-            width: 8
-            height: parent.height
+            width: parent.width
+            height: 8
             radius: Theme.radius
             color: Theme.border
         }

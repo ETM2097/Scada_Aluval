@@ -12,10 +12,12 @@ Window
     readonly property list<string> tab_titles: ["Trabajo", "Métricas", "Pedidos", "Cestas"]
 
     visible: true
-    width: 1280
-    height: 800
-    minimumWidth: 1280
-    minimumHeight: 800
+    //16:9, como el panel de la célula y el ordenador de la oficina (RNF-08). Por debajo de
+    //1600x900 no caben los botones de 20 mm con el menú abajo
+    width: 1920
+    height: 1080
+    minimumWidth: 1600
+    minimumHeight: 900
     title: "Pantalla AGV grúa ALUVAL"
     color: Theme.background
 
@@ -45,21 +47,40 @@ Window
         {
             id: work_views
 
-            RowLayout
+            ColumnLayout
             {
                 spacing: 0
 
-                //Menú lateral
+                HeaderBar
+                {
+                    Layout.fillWidth: true
+                    title: window.tab_titles[window.active_tab]
+                }
+
+                StackLayout
+                {
+                    Layout.margins: Theme.gap
+                    currentIndex: window.active_tab
+
+                    OHWorkView{}
+                    OHMetricsView{}
+                    OHOrdersView{}
+                    BasketsView{}
+                }
+
+                //Menú de navegación, abajo
                 Rectangle
                 {
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: Theme.touch + 2 * Theme.gap
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Theme.touch + 2 * Theme.spacing
                     color: Theme.bar
 
-                    ColumnLayout
+                    RowLayout
                     {
                         anchors.fill: parent
-                        anchors.margins: Theme.gap
+                        anchors.margins: Theme.spacing
+                        anchors.leftMargin: Theme.gap
+                        anchors.rightMargin: Theme.gap
                         spacing: Theme.gap
 
                         NavButton
@@ -94,7 +115,7 @@ Window
                             onClicked: window.active_tab = 3
                         }
 
-                        Item { Layout.fillHeight: true }
+                        Item { Layout.fillWidth: true }
 
                         //Separado de la navegación porque hace otra cosa
                         NavButton
@@ -103,28 +124,6 @@ Window
                             iconName: "exit"
                             onClicked: Session.logout()
                         }
-                    }
-                }
-
-                ColumnLayout
-                {
-                    spacing: 0
-
-                    HeaderBar
-                    {
-                        Layout.fillWidth: true
-                        title: window.tab_titles[window.active_tab]
-                    }
-
-                    StackLayout
-                    {
-                        Layout.margins: Theme.gap
-                        currentIndex: window.active_tab
-
-                        OHWorkView{}
-                        OHMetricsView{}
-                        OHOrdersView{}
-                        BasketsView{}
                     }
                 }
             }

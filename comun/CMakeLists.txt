@@ -44,6 +44,7 @@ qt_add_qml_module(agvcomun
         qml/NavButton.qml
         qml/LoginView.qml
         qml/LoginPopup.qml
+        qml/PlantOverview.qml
         qml/StateBadge.qml
         qml/BatteryIndicator.qml
         qml/AgvCard.qml

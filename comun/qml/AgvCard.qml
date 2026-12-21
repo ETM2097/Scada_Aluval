@@ -20,6 +20,9 @@ Rectangle
     implicitHeight: Theme.touch
     color: mouse.pressed ? Theme.controlPressed : Theme.card
     radius: Theme.radius
+    //Reborde como el de los botones solo si se puede tocar
+    border.color: Theme.border
+    border.width: card.clickable ? Theme.borderWidth : 0
 
     RowLayout
     {
