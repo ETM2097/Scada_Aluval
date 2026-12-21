@@ -17,8 +17,8 @@ Pantallas QML ── Fleet ──┬── AgvModel     lista de AGV
                          ├── CallPoint    un botón de llamada por puesto
                          ├── Production   pedidos, cestas, traslados y totales de hoy
                          └── AgvBackend   frontera con la planta
-                               ├── SimulatedPlant   planta simulada de esta pantalla (por defecto)
-                               └── NetworkBackend   planta del servidor (--conectar o --servidor)
+                               ├── SimulatedPlant   planta simulada de esta pantalla (--simulacion)
+                               └── NetworkBackend   planta del servidor (por defecto)
 Pantallas QML ── Session    usuario y rol
 ```
 
@@ -68,10 +68,10 @@ terminados. No se guarda nada al cerrar la aplicación.
 
 ## Simulador
 
-Sin servidor, cada pantalla lleva **su propia** planta simulada: lo que se hace en una no se ve en
-la otra, y el simulador hace de operario de la otra (en la grúa maneja lacado; en lacado, el horno
-y el almacén). Con el servidor (`--conectar` o `--servidor`), la planta es una sola y está en el
-servidor. En las pantallas nada indica que los datos son simulados.
+Normalmente la planta es una sola y está en el servidor, al que se conectan las dos pantallas.
+Con `--simulacion`, cada pantalla lleva **su propia** planta simulada: lo que se hace en una no se
+ve en la otra, y el simulador hace de operario de la otra (en la grúa maneja lacado; en lacado, el
+horno y el almacén). En las pantallas nada indica que los datos son simulados.
 
 `backendfactory.cpp` elige una u otra según cómo se arranca la pantalla.
 

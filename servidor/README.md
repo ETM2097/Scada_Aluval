@@ -11,7 +11,8 @@ servidorAGV --red    atiende también a otros equipos
 ```
 
 Usa el puerto TCP 4850 (`Protocol::DefaultPort`). Si ya hay otro servidor en marcha, avisa y se
-cierra. Las pantallas se conectan con `--conectar` (mismo equipo) o `--servidor <dirección>`.
+cierra. Las pantallas se conectan solas al servidor de su mismo equipo; con `--servidor <dirección>`, al
+de otro equipo.
 
 No hay cifrado ni usuarios: con `--red`, solo en una red de confianza.
 

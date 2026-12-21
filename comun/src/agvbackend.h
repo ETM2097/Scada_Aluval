@@ -6,8 +6,8 @@
 #include <QObject>
 
 // Frontera entre las pantallas y la planta. Las pantallas solo conocen esta clase: detras
-// esta la planta simulada (SimulatedPlant, por defecto) o el servidor de la planta
-// (NetworkBackend). Para una planta real bastaria con otra clase que la implemente.
+// esta la el servidor de la planta (NetworkBackend, por defecto) o la planta
+// simulada (SimulatedPlant). Para una planta real bastaria con otra clase que la implemente.
 class AgvBackend : public QObject
 {
     Q_OBJECT
