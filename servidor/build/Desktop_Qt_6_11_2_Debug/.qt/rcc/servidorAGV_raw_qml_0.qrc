@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/ServidorAGV/">
-    <file alias="Main.qml">/home/enric_talens/Downloads/Proyecto_IHM_red/servidor/Main.qml</file>
-  </qresource>
-</RCC>
-

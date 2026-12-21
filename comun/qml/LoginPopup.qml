@@ -41,22 +41,29 @@ Popup
 
             HmiText { text: "1. Selecciona tu usuario"; font.bold: true; font.pixelSize: Theme.fontNormal }
 
-            Repeater
+            //Ocupa el hueco libre; si hay más usuarios de los que caben, se desplaza y CANCELAR no se mueve
+            ListView
             {
+                id: user_list
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 model: Session.users
-                HmiButton
+                spacing: Theme.spacing
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: HmiScrollBar {}
+                delegate: HmiButton
                 {
                     id: user_button
                     required property int index
                     required property var modelData
                     readonly property bool current: index === popup.selected
-                    Layout.fillWidth: true
+                    width: user_list.width - (user_list.contentHeight > user_list.height ? 40 : 0)
                     fill: current ? Theme.info : Theme.control
                     text: modelData.name
                     onClicked: { popup.selected = index; popup.pin = ""; popup.failed = false }
                 }
             }
-            Item { Layout.fillHeight: true }
             HmiButton
             {
                 Layout.fillWidth: true

@@ -1,0 +1,9 @@
+# Carpetas de compilación: cada máquina genera la suya
+build/
+build-*/
+
+# Configuración local de Qt Creator (rutas de este equipo)
+.qtcreator/
+*.user
+*.user.*
+*.autosave

@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/">
-    <file alias="/qt/qml/Pantallas_AGV_zona_lacado">/home/enric_talens/Downloads/Proyecto_IHM_red/Pantallas_AGV_zona_lacado/build/Desktop_Qt_6_11_2_Debug/Pantallas_AGV_zona_lacado</file>
-
-  </qresource>
-</RCC>

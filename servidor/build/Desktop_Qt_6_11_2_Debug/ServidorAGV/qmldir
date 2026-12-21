@@ -1,6 +1,0 @@
-module ServidorAGV
-typeinfo servidorAGV.qmltypes
-prefer :/qt/qml/ServidorAGV/
-Main 254.0 Main.qml
-depends QtQuick
-
