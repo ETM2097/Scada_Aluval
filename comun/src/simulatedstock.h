@@ -25,10 +25,13 @@ public:
     bool isFreeSlot(const QString &slot) const;
     QString firstFreeSlot() const; // Vacio si el almacen esta lleno
 
-    // Se carga en un AGV con los bultos contados. slot: ubicacion que se le reserva en el
-    // almacen, o vacio si va a lacado
-    void load(int basketId, int agvId, int profiles, const QString &slot);
-    void store(int basketId);   // Queda en la ubicacion reservada
+    int freeSlots() const;
+    // Cestas que lleva un AGV al almacen y todavia no tienen ubicacion
+    int onTheWayToStorage() const;
+
+    // Se carga en un AGV con los bultos contados. toLacquer: va a lacado, no al almacen
+    void load(int basketId, int agvId, int profiles, bool toLacquer);
+    void store(int basketId, const QString &slot); // Queda en la ubicacion que confirma el operario
     bool deliver(int basketId); // Descargada en lacado. true si termina su pedido
     void remove(int basketId);
 

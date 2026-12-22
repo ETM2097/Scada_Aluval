@@ -24,6 +24,7 @@ QString CallPoint::text() const
                                                : QStringLiteral("CARGAR CESTA DE ALMACÉN");
     case CallPhase::Working: return QStringLiteral("DESCARGANDO AGV #%1").arg(m_status.agvId);
     case CallPhase::ReadyToSend: return m_sendText;
+    case CallPhase::AwaitingStore: return QStringLiteral("GUARDAR CESTA EN EL ALMACÉN");
     }
     return {};
 }
@@ -51,6 +52,7 @@ QString CallPoint::detail() const
     case CallPhase::AwaitingLoad: return QStringLiteral("AGV #%1 en la zona").arg(m_status.agvId);
     case CallPhase::Working: return QStringLiteral("Termina en %1").arg(time);
     case CallPhase::ReadyToSend: return QStringLiteral("AGV #%1 listo").arg(m_status.agvId);
+    case CallPhase::AwaitingStore: return QStringLiteral("AGV #%1 en el almacén").arg(m_status.agvId);
     }
     return {};
 }
@@ -64,7 +66,8 @@ bool CallPoint::inProgress() const
 
 bool CallPoint::ready() const
 {
-    return m_connected && (m_status.phase == CallPhase::ReadyToSend || awaitingLoad())
+    return m_connected
+           && (m_status.phase == CallPhase::ReadyToSend || awaitingLoad() || awaitingStore())
            && !m_status.stopped;
 }
 

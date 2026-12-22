@@ -42,6 +42,7 @@ Están en `comun/src/networkprotocol.h`: un objeto JSON por línea, con un campo
 |---|---|
 | `llamar` | Botón de un puesto |
 | `finalizarCarga` | Cerrar la carga de una cesta |
+| `guardar` | Confirmar la ubicación del almacén donde se ha dejado la cesta del horno |
 | `recargar`, `reanudar` | Mandar a recargar, ruta libre tras un obstáculo |
 | `reconocer` | Reconocer una alarma, para todas las pantallas |
 

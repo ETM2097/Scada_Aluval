@@ -33,7 +33,8 @@ qt_add_qml_module(appPantallas_AGV_zona_grua
     IMPORT_PATH ${CMAKE_CURRENT_BINARY_DIR}/comun
     QML_FILES
         Main.qml
-        QML_FILES OHMainView.qml
+        QML_FILES LoginView.qml
+        QML_FILES BasketsView.qml
         QML_FILES OHWorkView.qml
         QML_FILES OHMetricsView.qml
         QML_FILES OHOrdersView.qml

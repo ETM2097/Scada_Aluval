@@ -141,8 +141,9 @@ void PlantServer::execute(QTcpSocket *client, const QJsonObject &order)
     if (type == u"llamar" && validStation)
         m_plant->requestCall(Station(station));
     else if (type == u"finalizarCarga" && validStation)
-        m_plant->requestFinishLoad(Station(station), order["cesta"].toInt(), order["perfiles"].toInt(),
-                                   order["ubicacion"].toString());
+        m_plant->requestFinishLoad(Station(station), order["cesta"].toInt(), order["perfiles"].toInt());
+    else if (type == u"guardar" && validAgv)
+        m_plant->requestStore(agv, order["ubicacion"].toString());
     else if (type == u"recargar" && validAgv)
         m_plant->requestCharge(agv);
     else if (type == u"reanudar" && validAgv)

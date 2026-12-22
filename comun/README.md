@@ -9,6 +9,13 @@ cuatro carpetas tienen que estar juntas.**
 Se edita solo `qml/Theme.qml`: colores, fuente, tamaños de letra, tamaño de los botones,
 espacios y qué color e icono corresponde a cada estado y a cada gravedad de alarma.
 
+Los componentes QML de cada pantalla (tarjetas de AGV, paneles, gráficas, ventanas de carga,
+cabecera, menú, alarmas, inicio de sesión, `Hmi*`, iconos...) están dentro del propio archivo de la
+pantalla (`Main.qml`, `OHWorkView.qml`, `PCMetricsView.qml`...) como `component Nombre: Tipo { }`,
+así que están repetidos en los archivos que los usan: un cambio en uno hay que hacerlo en cada
+archivo. En `comun/qml` solo queda lo que usa el servidor: `Theme`, `HmiText`, `HmiButton` y
+`SimulationView`. `Theme` también lo importan las pantallas.
+
 ## Cómo está organizado
 
 ```
@@ -46,7 +53,7 @@ la pantalla cuando la planta le dice que lo ha perdido o pasan 1,5 s sin datos s
 
 | Botón | Sin AGV en la zona | Con un AGV en la zona |
 |---|---|---|
-| Horno (grúa) | llama al AGV libre más cercano | abre la carga y lo manda a la descarga del horno |
+| Horno (grúa) | llama al AGV libre más cercano | abre la carga y lo manda a la descarga del horno; allí pide la ubicación donde se guarda |
 | Almacén (grúa) | llama al AGV libre más cercano | abre la carga y lo manda a la cola de lacado |
 | Lacado | llama al primero de la cola | lo manda a la descarga de cestas vacías |
 
@@ -54,11 +61,13 @@ Si no hay nada que cargar, o el almacén está lleno, la llamada se rechaza y se
 
 ## Cargar una cesta (CU-02, RF-13 y RF-14)
 
-1. En el almacén se elige la cesta; en el horno, la ubicación donde se guardará. Solo se pueden
-   pulsar las ubicaciones libres, y la elegida queda reservada.
+1. En el almacén se elige la cesta; en el horno es la que ha salido.
 2. Se introducen los bultos, entendidos como **perfiles contados en la cesta**. Sin ellos no se
    puede finalizar. Si no coinciden con los previstos se avisa, pero se puede seguir.
 3. Al finalizar, el AGV sale solo y los bultos ya no se pueden cambiar.
+4. Cuando el AGV del horno llega al almacén, el botón del horno pasa a "GUARDAR CESTA EN EL
+   ALMACÉN": el operario deja la cesta con la grúa y confirma en qué ubicación. Solo se pueden
+   pulsar las libres. Hasta entonces la cesta sigue en el AGV y no tiene ubicación.
 
 Un pedido avanza cuando sus cestas se descargan en lacado. Si en una cesta había menos perfiles
 de los previstos, el horno simulado saca otra con los que faltan.

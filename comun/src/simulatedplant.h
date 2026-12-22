@@ -30,8 +30,8 @@ public:
     void start() override;
     QDateTime now() const override; // Corre mas deprisa si se acelera la simulacion
     void requestCall(Agv::Station station) override;
-    void requestFinishLoad(Agv::Station station, int basketId, int profiles,
-                           const QString &slot) override;
+    void requestFinishLoad(Agv::Station station, int basketId, int profiles) override;
+    void requestStore(int agvId, const QString &slot) override;
     void requestCharge(int agvId) override;
     void requestResume(int agvId) override;
     void requestAcknowledge(const QString &alarmKey) override;
@@ -98,7 +98,10 @@ private:
     void stepVehicle(Vehicle &v, double dt);
     void arrive(Vehicle &v);
     bool dispatch(Vehicle &v, Agv::Zone destination);
-    bool finishLoad(Vehicle &v, Agv::Station station, int basketId, int profiles, const QString &slot);
+    bool finishLoad(Vehicle &v, Agv::Station station, int basketId, int profiles);
+    // El AGV ha llegado al almacen con una cesta del horno y espera la ubicacion
+    static bool awaitsStore(const Vehicle &v);
+    void finishStore(Vehicle &v, const QString &slot);
     void call(Agv::Station station);
     QString reasonNotToCall(Agv::Station station) const; // Vacio si se puede
     HourStatus &currentHour();

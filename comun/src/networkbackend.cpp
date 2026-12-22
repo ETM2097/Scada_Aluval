@@ -137,13 +137,17 @@ void NetworkBackend::requestCall(Station station)
     send({{"tipo", "llamar"}, {"puesto", int(station)}});
 }
 
-void NetworkBackend::requestFinishLoad(Station station, int basketId, int profiles, const QString &slot)
+void NetworkBackend::requestFinishLoad(Station station, int basketId, int profiles)
 {
     send({{"tipo", "finalizarCarga"},
           {"puesto", int(station)},
           {"cesta", basketId},
-          {"perfiles", profiles},
-          {"ubicacion", slot}});
+          {"perfiles", profiles}});
+}
+
+void NetworkBackend::requestStore(int agvId, const QString &slot)
+{
+    send({{"tipo", "guardar"}, {"agv", agvId}, {"ubicacion", slot}});
 }
 
 void NetworkBackend::requestCharge(int agvId)

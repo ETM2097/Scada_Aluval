@@ -37,34 +37,8 @@ qt_add_qml_module(agvcomun
         src/session.h src/session.cpp
     QML_FILES
         qml/Theme.qml
-        qml/Icon.qml
         qml/HmiText.qml
-        qml/Panel.qml
-        qml/HeaderBar.qml
-        qml/NavButton.qml
-        qml/LoginView.qml
-        qml/LoginPopup.qml
-        qml/PlantOverview.qml
-        qml/StateBadge.qml
-        qml/BatteryIndicator.qml
-        qml/AgvCard.qml
-        qml/AgvMetricsCard.qml
-        qml/AgvControlPopup.qml
-        qml/AlarmList.qml
-        qml/AlarmListPopup.qml
-        qml/AlarmPopup.qml
-        qml/CallButton.qml
-        qml/MessageBar.qml
         qml/HmiButton.qml
-        qml/HmiScrollBar.qml
-        qml/Keypad.qml
-        qml/LoadPopup.qml
-        qml/OrderLineItem.qml
-        qml/OrderCard.qml
-        qml/BasketRow.qml
-        qml/BasketsView.qml
-        qml/BarChart.qml
-        qml/ChartCard.qml
         qml/SimulationView.qml
 )
 

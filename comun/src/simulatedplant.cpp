@@ -158,6 +158,12 @@ bool SimulatedPlant::isAt(const Vehicle &v, Zone zone)
     return v.destination == Zone::None && v.zone == zone;
 }
 
+bool SimulatedPlant::awaitsStore(const Vehicle &v)
+{
+    return isAt(v, Zone::OvenUnload) && v.machine.baseState() == State::Unloading
+           && v.load.kind == LoadKind::FullBasket;
+}
+
 bool SimulatedPlant::isReserved(Zone zone) const
 {
     return isExclusive(zone) && std::any_of(m_vehicles.begin(), m_vehicles.end(), [&](const Vehicle &v) {
@@ -182,7 +188,7 @@ AgvStatus SimulatedPlant::statusOf(const Vehicle &v) const
         s.remainingMeters = v.distance - v.travelled;
     if (isTravelling(s.state))
         s.etaSeconds = s.remainingMeters / Speed;
-    else if (s.state == State::Unloading) // La carga depende del operario: no se puede estimar
+    else if (s.state == State::Unloading && !awaitsStore(v)) // Si no, depende del operario
         s.etaSeconds = v.workLeft;
     else if (s.state == State::Charging)
         s.etaSeconds = (100.0 - v.battery) / ChargeRate;
@@ -199,6 +205,18 @@ CallStatus SimulatedPlant::callStatus(Station station) const
 {
     const Zone zone = Agv::stationZone(station);
     CallStatus call;
+    if (station == Station::Oven) {
+        // El operario de la grua tiene que dejar la cesta en el almacen antes que nada
+        for (const Vehicle &v : m_vehicles) {
+            if (awaitsStore(v)) {
+                const State state = v.machine.state();
+                call.phase = CallPhase::AwaitingStore;
+                call.agvId = v.id;
+                call.stopped = state == State::Blocked || state == State::Fault;
+                return call;
+            }
+        }
+    }
     for (const Vehicle &v : m_vehicles) {
         const bool here = isAt(v, zone);
         if (!here && v.destination != zone)
@@ -243,7 +261,7 @@ QString SimulatedPlant::reasonNotToCall(Station station) const
 {
     if (station == Station::Storage && !m_stock.firstAt(BasketPlace::Storage))
         return QStringLiteral("No hay ninguna cesta en el almacén");
-    if (station == Station::Oven && m_stock.firstFreeSlot().isEmpty())
+    if (station == Station::Oven && m_stock.freeSlots() <= m_stock.onTheWayToStorage())
         return QStringLiteral("El almacén está lleno: no hay dónde dejar la cesta del horno");
     if (station == Station::Oven && !m_stock.firstAt(BasketPlace::Oven))
         return QStringLiteral("No hay ninguna cesta a la salida del horno");
@@ -290,7 +308,7 @@ void SimulatedPlant::requestCall(Station station)
     publish();
 }
 
-void SimulatedPlant::requestFinishLoad(Station station, int basketId, int profiles, const QString &slot)
+void SimulatedPlant::requestFinishLoad(Station station, int basketId, int profiles)
 {
     const CallStatus call = callStatus(station);
     const BasketStatus *basket = m_stock.find(basketId);
@@ -306,21 +324,45 @@ void SimulatedPlant::requestFinishLoad(Station station, int basketId, int profil
         else if (profiles < 1 || profiles > SimulatedStock::BasketCapacity)
             emit commandRejected(QStringLiteral("Los bultos deben estar entre 1 y %1")
                                      .arg(SimulatedStock::BasketCapacity));
-        else if (fromOven && !m_stock.isFreeSlot(slot))
-            emit commandRejected(QStringLiteral("La ubicación %1 no está libre").arg(slot));
         else
-            finishLoad(*v, station, basketId, profiles, fromOven ? slot : QString());
+            finishLoad(*v, station, basketId, profiles);
     }
     publish();
 }
 
+// El operario deja la cesta en una ubicacion del almacen y confirma cual es
+void SimulatedPlant::requestStore(int agvId, const QString &slot)
+{
+    Vehicle *v = vehicle(agvId);
+    if (!v || !awaitsStore(*v)) {
+        emit commandRejected(QStringLiteral("No hay ninguna cesta del horno que guardar"));
+    } else if (!rejectIfUnreachable(*v)) {
+        const State state = v->machine.state();
+        if (state == State::Blocked || state == State::Fault)
+            emit commandRejected(QStringLiteral("El AGV #%1 está detenido: ver alarmas").arg(v->id));
+        else if (!m_stock.isFreeSlot(slot))
+            emit commandRejected(QStringLiteral("La ubicación %1 no está libre").arg(slot));
+        else
+            finishStore(*v, slot);
+    }
+    publish();
+}
+
+void SimulatedPlant::finishStore(Vehicle &v, const QString &slot)
+{
+    m_stock.store(v.load.basketId, slot);
+    v.load = {};
+    v.machine.handle(Event::UnloadDone);
+    m_recordsChanged = true;
+}
+
 // Los datos ya estan comprobados. Si la zona de destino esta ocupada, el AGV se queda
 // cargado y en espera
-bool SimulatedPlant::finishLoad(Vehicle &v, Station station, int basketId, int profiles, const QString &slot)
+bool SimulatedPlant::finishLoad(Vehicle &v, Station station, int basketId, int profiles)
 {
     if (!v.machine.handle(Event::LoadDone))
         return false;
-    m_stock.load(basketId, v.id, profiles, slot);
+    m_stock.load(basketId, v.id, profiles, station == Station::Storage);
     v.load = {LoadKind::FullBasket, basketId, profiles, m_stock.find(basketId)->product};
     ++currentHour().basketsLoaded;
     m_recordsChanged = true;
@@ -487,7 +529,9 @@ void SimulatedPlant::stepVehicle(Vehicle &v, double dt)
         break;
     case State::Unloading:
         v.workLeft -= dt;
-        if (v.workLeft <= 0.0) {
+        if (awaitsStore(v)) {
+            v.workLeft = qMax(0.0, v.workLeft); // Termina con requestStore()
+        } else if (v.workLeft <= 0.0) {
             const AgvLoad unloaded = v.load;
             v.load = {};
             if (v.zone == Zone::LacquerUnload) {
@@ -500,10 +544,7 @@ void SimulatedPlant::stepVehicle(Vehicle &v, double dt)
                 hour.ordersDone += m_stock.deliver(unloaded.basketId);
             } else {
                 v.machine.handle(Event::UnloadDone);
-                if (v.zone == Zone::OvenUnload)
-                    m_stock.store(unloaded.basketId);
-                else
-                    m_stock.remove(unloaded.basketId);
+                m_stock.remove(unloaded.basketId);
             }
             m_recordsChanged = true;
         }
@@ -656,8 +697,12 @@ void SimulatedPlant::runAutomaticStations()
             const bool fromOven = station == Station::Oven;
             const BasketStatus *basket = m_stock.firstAt(fromOven ? BasketPlace::Oven : BasketPlace::Storage);
             if (basket && !v->communicationLost && v->workLeft <= 0.0 && !isReserved(Agv::nextZone(station)))
-                finishLoad(*v, station, basket->id, basket->profiles,
-                           fromOven ? m_stock.firstFreeSlot() : QString());
+                finishLoad(*v, station, basket->id, basket->profiles);
+        } else if (call.phase == CallPhase::AwaitingStore && !call.stopped) {
+            Vehicle *v = vehicle(call.agvId);
+            const QString slot = m_stock.firstFreeSlot();
+            if (!slot.isEmpty() && !v->communicationLost && v->workLeft <= 0.0)
+                finishStore(*v, slot);
         } else if (call.phase == CallPhase::ReadyToSend && !call.stopped) {
             Vehicle *v = vehicle(call.agvId);
             if (!v->communicationLost && v->waited >= AutomaticWait && !isReserved(Agv::nextZone(station)))

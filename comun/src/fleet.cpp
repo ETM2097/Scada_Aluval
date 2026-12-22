@@ -51,6 +51,7 @@ void Fleet::setBackend(AgvBackend *backend)
     for (CallPoint *point : {&m_oven, &m_storage, &m_lacquer}) {
         connect(point, &CallPoint::pressed, backend, &AgvBackend::requestCall);
         connect(point, &CallPoint::loadFinished, backend, &AgvBackend::requestFinishLoad);
+        connect(point, &CallPoint::storeConfirmed, backend, &AgvBackend::requestStore);
     }
     connect(backend, &AgvBackend::stockUpdated, &m_production, &Production::updateStock);
     connect(backend, &AgvBackend::ordersUpdated, &m_production, &Production::updateOrders);

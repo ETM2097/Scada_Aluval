@@ -15,6 +15,7 @@ class CallPoint : public QObject
     Q_PROPERTY(bool inProgress READ inProgress NOTIFY changed)
     Q_PROPERTY(bool ready READ ready NOTIFY changed)
     Q_PROPERTY(bool awaitingLoad READ awaitingLoad NOTIFY changed)
+    Q_PROPERTY(bool awaitingStore READ awaitingStore NOTIFY changed)
 
 public:
     // callText: "LLAMAR AGV A HORNO". sendText: lo que hace al pulsarlo con un AGV listo
@@ -28,20 +29,24 @@ public:
     bool ready() const;      // Hay un AGV esperando a que lo carguen o lo manden
     // Hay un AGV en la zona: falta elegir la cesta e introducir los bultos
     bool awaitingLoad() const { return m_status.phase == Agv::CallPhase::AwaitingLoad; }
+    // Un AGV ha traido una cesta del horno: falta decir en que ubicacion se ha dejado
+    bool awaitingStore() const { return m_status.phase == Agv::CallPhase::AwaitingStore; }
 
     void update(const CallStatus &status);
     void setConnected(bool connected); // Sin conexion no se sabe como va la llamada
 
     Q_INVOKABLE void press() { emit pressed(m_station); }
-    Q_INVOKABLE void finishLoad(int basketId, int profiles, const QString &slot)
+    Q_INVOKABLE void finishLoad(int basketId, int profiles)
     {
-        emit loadFinished(m_station, basketId, profiles, slot);
+        emit loadFinished(m_station, basketId, profiles);
     }
+    Q_INVOKABLE void confirmStore(const QString &slot) { emit storeConfirmed(m_status.agvId, slot); }
 
 signals:
     void changed();
     void pressed(Agv::Station station);
-    void loadFinished(Agv::Station station, int basketId, int profiles, const QString &slot);
+    void loadFinished(Agv::Station station, int basketId, int profiles);
+    void storeConfirmed(int agvId, const QString &slot);
 
 private:
     Agv::Station m_station;

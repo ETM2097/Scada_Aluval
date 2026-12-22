@@ -120,9 +120,22 @@ QString SimulatedStock::firstFreeSlot() const
     return {};
 }
 
+int SimulatedStock::freeSlots() const
+{
+    return int(std::count_if(m_slotNames.begin(), m_slotNames.end(),
+                             [this](const QString &slot) { return isFreeSlot(slot); }));
+}
+
+int SimulatedStock::onTheWayToStorage() const
+{
+    return int(std::count_if(m_baskets.begin(), m_baskets.end(), [](const BasketStatus &b) {
+        return b.place == BasketPlace::OnAgv && !b.toLacquer;
+    }));
+}
+
 // --- Movimientos ---
 
-void SimulatedStock::load(int basketId, int agvId, int profiles, const QString &slot)
+void SimulatedStock::load(int basketId, int agvId, int profiles, bool toLacquer)
 {
     BasketStatus *b = basket(basketId);
     if (!b)
@@ -130,8 +143,9 @@ void SimulatedStock::load(int basketId, int agvId, int profiles, const QString &
     b->place = BasketPlace::OnAgv;
     b->agvId = agvId;
     b->profiles = profiles;
-    b->slot = slot;
-    if (slot.isEmpty()) { // Va a lacado
+    b->slot.clear();
+    b->toLacquer = toLacquer;
+    if (toLacquer) {
         if (OrderLine *line = lineOf(*b))
             line->sent += profiles;
         if (OrderStatus *o = order(b->orderId))
@@ -140,11 +154,13 @@ void SimulatedStock::load(int basketId, int agvId, int profiles, const QString &
     replenish();
 }
 
-void SimulatedStock::store(int basketId)
+void SimulatedStock::store(int basketId, const QString &slot)
 {
     if (BasketStatus *b = basket(basketId)) {
         b->place = BasketPlace::Storage;
         b->agvId = 0;
+        b->slot = slot;
+        b->toLacquer = false;
     }
 }
 
@@ -209,7 +225,7 @@ int SimulatedStock::planned(const OrderStatus &order, const OrderLine &line) con
 {
     int total = line.sent;
     for (const BasketStatus &b : m_baskets) {
-        const bool sent = b.place == BasketPlace::OnAgv && b.slot.isEmpty();
+        const bool sent = b.place == BasketPlace::OnAgv && b.toLacquer;
         if (!sent && b.orderId == order.id && b.product == line.product)
             total += b.profiles;
     }
